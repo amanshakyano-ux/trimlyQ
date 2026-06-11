@@ -32,7 +32,6 @@ if (cluster.isPrimary) {
   const cors = require("cors")
    const allowedOrigins = [
   "http://localhost:5173",
-  "https://trimlyq-frontend.vercel.app",
   process.env.FRONTEND_URL,
 ].filter(Boolean);
 
