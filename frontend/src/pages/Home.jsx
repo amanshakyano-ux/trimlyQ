@@ -5,9 +5,13 @@ import SalonCard from "../components/SalonCard";
 export default function Home() {
   const [salons, setSalons] = useState([]);
   const [query, setQuery] = useState("");
+  const [loading, setLoading] = useState(false);
+const [serverStarting, setServerStarting] = useState(false);
 
  const fetchSalons = async (searchQuery = "") => {
   try {
+     setLoading(true);
+
     const cleanQuery = searchQuery.trim();
 
     const res = await axiosInstance.get(
@@ -18,7 +22,24 @@ export default function Home() {
   } catch (err) {
     console.log("Salon API Error:", err.response?.data || err.message);
   }
+  finally {
+    setLoading(false);
+  }
 };
+useEffect(() => {
+  const wakeServer = async () => {
+    try {
+      setServerStarting(true);
+      await axiosInstance.get("/health");
+    } catch (err) {
+      console.log("Health check error:", err.message);
+    } finally {
+      setServerStarting(false);
+    }
+  };
+
+  wakeServer();
+}, []);
 useEffect(() => {
   const timer = setTimeout(() => {
     fetchSalons(query);
@@ -37,7 +58,11 @@ useEffect(() => {
       <p className="mt-4 text-lg text-slate-600">
         Discover top-rated salons, compare services, and book appointments instantly.
       </p>
-
+{serverStarting && (
+  <div className="mt-5 rounded-lg bg-yellow-100 border border-yellow-300 text-yellow-800 px-4 py-3">
+    Starting server, please wait... This may take a few seconds on free hosting.
+  </div>
+)}
       <div className="mt-6 flex gap-3">
         <input
           type="text"
@@ -56,13 +81,18 @@ useEffect(() => {
           onClick={() => fetchSalons(query)}
           className="bg-emerald-600 text-white px-6 py-3 rounded-lg hover:bg-emerald-700 cursor-pointer"
         >
-          Search
+          {loading ? "Searching..." : "Search"}
         </button>
       </div>
 
       <h2 className="mt-10 text-2xl font-semibold text-slate-800">
         Popular Salons
       </h2>
+      {loading && (
+  <p className="mt-6 text-slate-600">
+    Loading salons...
+  </p>
+)}
 
       <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {salons.map((salon) => (
